@@ -1,7 +1,8 @@
 /** Top-level navigation, shared by the top bar. Change links here only. */
+import { BASE, NO_DB, link } from '../web.ts';
 
 /** The run console, where a case is picked: where "play something" and "back" links go. */
-export const CONSOLE_HREF = '/';
+export const CONSOLE_HREF = link('/');
 
 export interface NavItem {
 	href: string;
@@ -13,18 +14,20 @@ export interface NavItem {
 }
 
 export const NAV: NavItem[] = [
-	{ href: '/', label: 'Run', match: '/', also: ['/play'] }
+	{ href: link('/'), label: 'Run', match: '/', also: ['/play'] }
 ];
 
 /** Developer tools: shown small and apart from the main links. */
 export const DEV_NAV: NavItem[] = [
-	{ href: '/dev/simulate', label: 'Simulate', match: '/dev/simulate' },
-	{ href: '/dev/strip', label: 'Film strip', match: '/dev/strip' }
+	// The simulator fills the database, which the website does not have.
+	...(NO_DB ? [] : [{ href: link('/dev/simulate'), label: 'Simulate', match: '/dev/simulate' }]),
+	{ href: link('/dev/strip'), label: 'Film strip', match: '/dev/strip' }
 ];
 
 const under = (prefix: string, pathname: string) => pathname === prefix || pathname.startsWith(prefix + '/');
 
-export function isCurrent(item: NavItem, pathname: string): boolean {
+export function isCurrent(item: NavItem, address: string): boolean {
+	const pathname = BASE && address.startsWith(BASE) ? address.slice(BASE.length) || '/' : address;
 	if (item.also?.some((p) => under(p, pathname))) return true;
 	return item.match === '/' ? pathname === '/' : under(item.match, pathname);
 }

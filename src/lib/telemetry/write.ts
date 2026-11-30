@@ -3,6 +3,7 @@
  * (`client.svelte.ts`) and the simulator (`src/lib/sim/`), so simulated rows have exactly the shape
  * of real ones. Pure: no DOM, no Convex client.
  */
+import { NO_DB } from '../web.ts';
 import { packSeries } from '#convex/lib/series.ts';
 import pkg from '../../../package.json';
 import { DYING_TAIL, deathAt, type Recorder } from './recorder';
@@ -29,6 +30,7 @@ export function appVersion(): string {
 /** Ask the server which commit it serves (once per page); falls back to `APP_VERSION`. */
 export function loadAppVersion(): Promise<string> {
 	return (loading ??= (async () => {
+		if (NO_DB) return current;
 		try {
 			const r = await fetch('/build.json', { cache: 'no-store' });
 			const b = (await r.json()) as { build?: unknown };

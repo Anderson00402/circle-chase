@@ -1,5 +1,5 @@
-# Publishes the website with every version of the game (see tools/build_site.py): a home page
-# at the root with a tab for every version, main at /v/main/, each branch at /v/<branch>/, each
+# Publishes the website (see tools/build_site.py): the app at the root, built from main without its
+# database, and every version of the earlier game: a page at /classic/ with a tab for every version, main at /v/main/, each branch at /v/<branch>/, each
 # open pull request at /pr/<number>/, and a list at /versions/. Only main ever deploys: a push to
 # any other branch just asks main to rebuild, which picks that branch up.
 name: Website with every version
@@ -75,12 +75,21 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
+      # The app at the root of the site. Only main's own code is ever run.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Build the app (no database)
+        run: |
+          npm ci
+          npm run build:web
       - name: Build every version
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git fetch --quiet --force origin '+refs/heads/*:refs/remotes/origin/*' '+refs/pull/*/head:refs/remotes/pr/*'
-          python3 tools/build_site.py _site
+          python3 tools/build_site.py _site build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

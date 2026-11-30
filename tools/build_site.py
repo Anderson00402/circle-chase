@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build the website with every version of the game, for GitHub Pages.
 
-    /               the home page: every version in tabs and dropdowns, played right there in a frame
+    /               the study app (src/, built by the workflow), when its build is given
+    /classic/       the earlier home page: every version in tabs and dropdowns, played right there in a frame
                     (/?v=<name> opens that version, so each one has a link to share); it opens on the
                     control (the default game), or on main when there is no control branch
     /v/main/        main, the repository's trunk (the same game as the timer prototype)
@@ -15,7 +16,7 @@ refs/remotes/origin/* and refs/remotes/pr/*. It only copies files out of git; it
 code from a branch or pull request. On the home page, pull requests run in a sandboxed frame,
 so code nobody has reviewed yet can't touch the home page or the other versions' saved scores.
 
-Usage: python3 tools/build_site.py <output folder>
+Usage: python3 tools/build_site.py <output folder> [<folder of the built app>]
 """
 import datetime
 import html
@@ -23,6 +24,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -30,6 +32,7 @@ import urllib.request
 
 REPO = os.environ.get('GITHUB_REPOSITORY', 'Anderson00402/circle-chase')
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '_site')
+APP = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else ''
 
 # What each version is, in a sentence, for the home page. A branch that isn't listed shows its
 # latest commit message instead, and a pull request shows its title.
@@ -554,7 +557,7 @@ def write_home(versions):
     # With a control, the home page opens on it and main gets no tab; otherwise main comes first.
     if control:
         main = []
-        control[0] = {**control[0], 'href': './'}
+        control[0] = {**control[0], 'href': 'classic/' if APP else './'}
     versions = main + control + prototypes + pulls + fun
     tabs = ''.join(map(tab, main + control + pulls))
     if prototypes:
@@ -573,7 +576,13 @@ def write_home(versions):
                 .replace('__FIRST__', html.escape(versions[0]['path']))
                 .replace('__DATA__', script_json(data))
                 .replace('__SKINS__', skins))
-    with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
+    if APP:  # the app is the home page; this one moves to /classic/, with its links still from the root
+        page = page.replace('<head>', '<head><base href="../">', 1)
+        home = os.path.join(OUT, 'classic')
+        os.makedirs(home)
+    else:
+        home = OUT
+    with open(os.path.join(home, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page)
     with open(os.path.join(OUT, 'versions.json'), 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
@@ -639,7 +648,7 @@ for it, to compare against the control; fun modes change it just for fun. You ca
 def version(key, kind, name, tab, path, note, date, kind_label='', sandbox=False, rev=''):
     return {
         'key': key, 'kind': kind, 'name': name, 'tab': tab, 'kind_label': kind_label,
-        'path': path, 'href': '?v=' + key if kind != 'main' else './',
+        'path': path, 'href': ('classic/' if APP else '') + '?v=' + key if kind != 'main' else './',
         'note': note, 'updated': short_date(date) if date else '', 'sandbox': sandbox, 'rev': rev,
     }
 
@@ -647,7 +656,10 @@ def version(key, kind, name, tab, path, note, date, kind_label='', sandbox=False
 def main():
     if os.path.exists(OUT):
         raise SystemExit(f'{OUT} already exists')
-    os.makedirs(OUT)
+    if APP:
+        shutil.copytree(APP, OUT)
+    else:
+        os.makedirs(OUT)
 
     ref = 'refs/remotes/origin/main'
     export(ref, os.path.join(OUT, 'v', 'main'))

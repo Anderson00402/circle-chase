@@ -13,6 +13,7 @@
 	import { outboxStatus, startOutbox } from '#lib/study/outbox.svelte.ts';
 	import OutboxParked from '#lib/study/outbox-parked.svelte';
 	import { DEV_NAV, NAV, isCurrent } from '#lib/ui/nav.ts';
+	import { NO_DB, link } from '#lib/web.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -56,7 +57,7 @@
 <div class="shell" class:fill>
 	<a class="skip" href="#main">Skip to content</a>
 	<header class="bar">
-		<a class="brand" href="/" aria-label="Circle Chase, home">
+		<a class="brand" href={link('/')} aria-label="Circle Chase, home">
 			<Mark size={26} />
 			<span class="word">Circle<span>Chase</span></span>
 		</a>
@@ -79,7 +80,7 @@
 			<span>Menu</span>
 		</button>
 
-		<span class="conn-slot"><ConnectionDot saving={outboxStatus} /><OutboxParked /></span>
+		{#if !NO_DB}<span class="conn-slot"><ConnectionDot saving={outboxStatus} /><OutboxParked /></span>{/if}
 
 		<nav id="site-nav" class:open={menuOpen} aria-label="Main">
 			<ul>
@@ -105,8 +106,7 @@
 	{#if !fill && page.route.id !== '/'}
 		<footer class="foot">
 			<p>
-				Circle Chase is a research prototype. It records anonymous gameplay data only, stored locally
-				on this machine.
+				Circle Chase is a research prototype. {NO_DB ? 'Nothing you play here is saved.' : 'It records anonymous gameplay data only, stored locally on this machine.'}
 			</p>
 		</footer>
 	{/if}

@@ -28,6 +28,7 @@
 		suggestedNext, summaryHref, uid
 	} from '#lib/study/run.svelte.ts';
 	import { MODE_LABEL } from '#lib/outcomes.ts';
+	import { NO_DB, link } from '#lib/web.ts';
 	import { runLengthWords } from '#lib/study/length.ts';
 	import { participantName } from '#convex/lib/replayDigest.ts';
 
@@ -180,7 +181,7 @@
 		finishing = null;
 		setActiveRun(null);
 		if (restarting) return; // Restart starts the next run in place
-		if (!r.started || !cue) { goto('/'); return; } // nothing was played: nothing to summarise
+		if (!r.started || !cue) { goto(link('/')); return; } // nothing was played: nothing to summarise
 		keepEnd(r.blockKey, { how: gameOver ? 'over' : target && r.measured >= target ? 'length' : 'ended', measured: r.measured, target });
 		endedLocally.set(r.blockKey, r.recent);
 		endedDecisions.set(r.blockKey, r.decisions);
@@ -210,7 +211,7 @@
 		const k = e.key.toLowerCase();
 		if (done) {
 			if (k === 'n') { e.preventDefault(); go(nextCase.id); }
-			else if (e.key === 'Escape') { e.preventDefault(); goto('/'); }
+			else if (e.key === 'Escape') { e.preventDefault(); goto(link('/')); }
 			else if (k === 'v') { e.preventDefault(); toggleView(); }
 			return;
 		}
@@ -236,7 +237,7 @@
 	<div class="play">
 		<header class="head" aria-label="Run">
 			{#if !done}<h1 class="visually-hidden">{participantView ? 'Run in progress' : `Run: ${cue.code} ${cue.name}`}</h1>{/if}
-			<a class="back" href="/" title={done ? 'Back to the console (Esc)' : 'Back to the console: ends this run'}>
+			<a class="back" href={link('/')} title={done ? 'Back to the console (Esc)' : 'Back to the console: ends this run'}>
 				<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
 				Console
 			</a>
@@ -248,7 +249,7 @@
 				{/if}
 				{#if rules === 'arcade'}<span class="tag">{MODE_LABEL.arcade}</span>{/if}
 			</div>
-			<span class="who" title="Participant (change it on the console)"><span class="dim">Participant</span> <strong class="num">{run.p.label ? participantName({ label: run.p.label, runNumber: run.p.number }) : '-'}</strong>{#if !done} <span class="dim">run {orderIndex + 1}</span>{/if}</span>
+			{#if !NO_DB}<span class="who" title="Participant (change it on the console)"><span class="dim">Participant</span> <strong class="num">{run.p.label ? participantName({ label: run.p.label, runNumber: run.p.number }) : '-'}</strong>{#if !done} <span class="dim">run {orderIndex + 1}</span>{/if}</span>{/if}
 			{#if tally && !participantView}
 				<span class="tally" role="status" title="Updated when a power-up has been measured to its end. Run length: {runLengthWords(target)} (set on the console).">
 					Decisions measured this run: <strong class="num">{tally.decisions}</strong>
@@ -287,7 +288,7 @@
 				{#key done}
 					<RunSummary
 						{cue} {rules} blockKey={done} label={run.p.label} number={doneNumber === null ? null : doneNumber + 1}
-						recent={endedLocally.get(done) ?? []} decisions={endedDecisions.get(done) ?? null} {ended} hideCase={participantView}
+						recent={endedLocally.get(done) ?? []} decisions={endedDecisions.get(done) ?? null} {ended} hideCase={participantView && !NO_DB}
 						next={nextCase} onnext={() => go(nextCase.id)} onagain={() => go(cue.id)}
 					/>
 				{/key}
@@ -295,7 +296,7 @@
 				{#key blockKey}
 					<RunBoard
 						bind:this={board} {cue} {rules} {blockKey} {orderIndex} participant={run.p} showPanel={!participantView}
-						onstarted={started} {onended} ongameover={onGameOver} onexit={() => goto('/')}
+						onstarted={started} {onended} ongameover={onGameOver} onexit={() => goto(link('/'))}
 						pausedNote="E ends the run (a power-up in progress is measured first), R restarts it. Leave through Console at the top left." 
 					/>
 				{/key}

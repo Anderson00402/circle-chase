@@ -9,6 +9,7 @@
 	 * once the trial is closed.
 	 */
 	import { useQuery } from 'convex-svelte';
+	import { NO_DB } from '../web.ts';
 	import { api } from '#convex/_generated/api.js';
 	import type { TelemetryLive } from './client.svelte.ts';
 	import { outcomeColor, outcomeDef, outcomeLabel, turnWords } from '../outcomes';
@@ -57,7 +58,7 @@
 			<p class="hint">None yet. A trial appears here 3 s after its power-up runs out.</p>
 		{:else}
 			<ol class="recent">
-				{#each live.recent as t, i (t.key)}
+				{#each live.recent.slice(0, 8) as t, i (t.key)}
 					{@const when = turnWords(t.outcome, t.turnLeft)}
 					<li class:latest={i === 0 && t === last}>
 						<span class="dot" style:background={outcomeColor(t.outcome)} aria-hidden="true"></span>
@@ -65,13 +66,14 @@
 							<strong>{outcomeLabel(t.outcome)}</strong>
 							<small>{when ? (t.outcome === 'catch' ? `${when[0].toUpperCase()}${when.slice(1)}.` : `Turned away: ${when}.`) : outcomeDef(t.outcome)}</small>
 						</span>
-						<span class="flag" title={t.saved ? (t.hasClip ? 'Saved, with a replay' : 'Saved') : 'Saving'}>{t.saved ? (t.hasClip ? 'saved, replay' : 'saved') : 'saving'}</span>
+						{#if !NO_DB}<span class="flag" title={t.saved ? (t.hasClip ? 'Saved, with a replay' : 'Saved') : 'Saving'}>{t.saved ? (t.hasClip ? 'saved, replay' : 'saved') : 'saving'}</span>{/if}
 					</li>
 				{/each}
 			</ol>
 		{/if}
 	</section>
 
+	{#if !NO_DB}
 	<section class="stored">
 		<h3>Stored for {name}{live.source === 'bot' ? ' (simulated players)' : ''}</h3>
 		{#if here}
@@ -87,6 +89,7 @@
 		{/if}
 		<p class="hint">{live.saved} saved in this run{participant ? ` · ${participant}` : ''}</p>
 	</section>
+	{/if}
 
 	<details>
 		<summary>What do these words mean?</summary>

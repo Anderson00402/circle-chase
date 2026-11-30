@@ -14,6 +14,7 @@
 import type { ConvexClient } from 'convex/browser';
 import { api } from '#convex/_generated/api.js';
 import type { Game, Scene } from '../game/types';
+import { NO_DB } from '../web.ts';
 import { getOutbox, type OutboxFn } from '../study/outbox.svelte.ts';
 import { createRecorder } from './recorder';
 import { createRunRecorder, laterProgress, readRecProgress, resumeAt, writeRecProgress } from './runrec';
@@ -59,6 +60,8 @@ export interface RecentTrial {
 	eats: number;
 	hasClip: boolean;
 	saved: boolean;
+	/** Counts toward the rates. */
+	decision?: boolean;
 }
 
 export interface TelemetryLive {
@@ -233,7 +236,7 @@ export function createTelemetry(client: ConvexClient, ctx: TelemetryContext): Te
 	// by block key + index, so a resend is harmless. A refreshed run carries on numbering where this
 	// browser (or, if further on, the server) says the last chunk ended.
 	const recLane = `rec:${blockKey}:`;
-	const recOn = ctx.recordRun !== false;
+	const recOn = !NO_DB && ctx.recordRun !== false;
 	const recStart = readRecProgress(blockKey);
 	const rec = createRunRecorder({
 		blockKey, firstIndex: recStart.next, startAt: resumeAt(recStart),
@@ -278,9 +281,9 @@ export function createTelemetry(client: ConvexClient, ctx: TelemetryContext): Te
 		if (isDecision(trial)) live.decisions++;
 		writeLocal(blockKey, { next: trialIndex, measured: live.measured, decisions: live.decisions });
 		live.recent = [
-			{ key, outcome: trial.outcome, engaged: trial.engaged, total: trial.total, turnLeft: trial.turnLeft, eats: trial.eats.length, hasClip: !!clip, saved: false },
+			{ key, outcome: trial.outcome, engaged: trial.engaged, total: trial.total, turnLeft: trial.turnLeft, eats: trial.eats.length, hasClip: !!clip, saved: false, decision: isDecision(trial) },
 			...live.recent
-		].slice(0, 8);
+		].slice(0, NO_DB ? 200 : 8);
 	}
 
 	function onFrame(scene: Scene, g: Game) {
@@ -358,6 +361,7 @@ export function createTelemetry(client: ConvexClient, ctx: TelemetryContext): Te
 
 	let beatBusy = false;
 	async function heartbeat() {
+		if (NO_DB) return;
 		if (beatBusy || ended || !opened) return;
 		beatBusy = true;
 		try {

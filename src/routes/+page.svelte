@@ -20,6 +20,7 @@
 	import OutcomeBar from '#lib/study/OutcomeBar.svelte';
 	import { MODE_LABEL, outcomeMix as mixWords } from '#lib/outcomes.ts';
 	import { ensureIfNamed, newParticipant, persist, playHref, reload, run, setLabel, suggestedNext, summaryHref } from '#lib/study/run.svelte.ts';
+	import { BASE, NO_DB } from '#lib/web.ts';
 	import { RUN_LENGTH, RUN_LENGTHS, runLengthWords, SECONDS_PER_POWER_UP } from '#lib/study/length.ts';
 
 	const client = useConvexClient();
@@ -250,7 +251,7 @@
 	<section class="cases" aria-labelledby="cases-title">
 		<header class="top">
 			<h1 id="cases-title">Run console</h1>
-			<p>Pick a case, then play it with the participant.</p>
+			<p>Pick a case, then play it{NO_DB ? '' : ' with the participant'}.</p>
 			<span class="keys"><Kbd>←</Kbd><Kbd>→</Kbd> or <Kbd>0</Kbd>-<Kbd>9</Kbd> <Kbd>A</Kbd> <Kbd>B</Kbd> to pick, <Kbd>Enter</Kbd> to play</span>
 		</header>
 		<div class="compare">
@@ -265,6 +266,13 @@
 				<div class="row">{#each REFS as c (c.id)}{@render card(c)}{/each}</div>
 			</div>
 
+			{#if NO_DB}
+			<aside class="sheet" aria-label="About this version">
+				<p class="suggest">Pick a case and press Play. The run summary shows how you did.</p>
+				<p class="empty">This is the web version: nothing you play here is saved.</p>
+				<p class="empty"><a href="{BASE}/classic/">Earlier versions and fun modes</a></p>
+			</aside>
+			{:else}
 			<aside class="sheet" aria-labelledby="sheet-title">
 				<div class="sheet-head">
 					<h2 id="sheet-title" class="visually-hidden">Participant and runs</h2>
@@ -320,6 +328,7 @@
 					<p class="empty">No runs yet for this participant. Each case played appears here; click one to open its summary.</p>
 				{/if}
 			</aside>
+			{/if}
 
 			<div class="group ideas">
 				<h2>Ideas</h2>
@@ -361,11 +370,13 @@
 		</Button>
 	</section>
 
+	{#if !NO_DB}
 	<footer class="status">
 		<span class="who-line">{run.p.label || 'This participant'}:</span>
 		<span><span class="num">{sheet.isLoading ? '-' : n(totals.trials)}</span> power-up{totals.trials === 1 ? '' : 's'} measured</span>
 		<span><span class="num">{sheet.isLoading ? '-' : n(totals.counted)}</span> decision{totals.counted === 1 ? '' : 's'} measured</span>
 	</footer>
+	{/if}
 </div>
 
 <style>

@@ -28,6 +28,7 @@
  *   whose tab has gone quiet (closed, crashed) are adopted by any live page, also the console alone,
  *   including the older formats (`cc.queue.*`, `cc.run.outbox`).
  */
+import { NO_DB } from '../web.ts';
 import type { ConvexClient } from 'convex/browser';
 import { api } from '#convex/_generated/api.js';
 import { connection } from '../ui/connection.svelte.ts';
@@ -266,7 +267,14 @@ export function describeWrite(job: Job): ParkedWrite {
 let shared: Outbox | null = null;
 
 /** Start the app's outbox (idempotent). Call once from the root layout. */
+/** The website has no database: writes are dropped, nothing is stored or waits. */
+const NOTHING: Outbox = {
+	send: () => '', count: () => 0, flush: () => Promise.resolve(), state: outboxStatus, persist() {},
+	retryParked() {}, discardParked: () => false, parkedJson: () => '{"writes":[]}'
+};
+
 export function startOutbox(client: ConvexClient): Outbox {
+	if (NO_DB) return NOTHING;
 	return (shared ??= createOutbox(client));
 }
 

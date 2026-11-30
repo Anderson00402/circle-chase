@@ -11,6 +11,7 @@
 	import type { Cue } from '../game/types';
 	import type { Mode, RecentTrial } from '../telemetry/client.svelte.ts';
 	import { Button, CueChip, Kbd, Scale7 } from '#lib/ui/index.ts';
+	import { NO_DB, link } from '../web.ts';
 	import OutcomeBar from './OutcomeBar.svelte';
 	import { getOutbox } from './outbox.svelte.ts';
 	import { MODE_LABEL, OUTCOME_ORDER, outcomeColor, outcomeLabel, secs, turnWords } from '../outcomes';
@@ -51,6 +52,11 @@
 	const trials = $derived(d?.trials ?? recent.length);
 	/** Before the server answers: the decisions this page counted (passed in by the play page). */
 	const localDecisions = $derived(decisions ?? null);
+	const counted = $derived(d?.counted ?? localDecisions);
+	// The website has no server to count these, so it counts what this page measured (decisions only).
+	const local = (o: string) => (NO_DB ? recent.filter((t) => t.decision && t.outcome === o).length : null);
+	const wellTimed = $derived(d?.wellTimed ?? local('timely-retreat'));
+	const caught = $derived(d?.caught ?? local('caught'));
 	const runNo = $derived(number ?? (d ? d.orderIndex + 1 : null));
 	const who = $derived(d?.label ?? label ?? '');
 
@@ -127,7 +133,7 @@
 		{#if hideCase}<p class="lead">That run is done. Two quick questions about the signal, then the next one.</p>{/if}
 	</header>
 
-	<div class="grid" class:solo={hideCase}>
+	<div class="grid" class:solo={hideCase || NO_DB}>
 		{#if !hideCase}
 		<section class="what" aria-labelledby="sum-title">
 			<div class="what-head">
@@ -135,9 +141,9 @@
 			</div>
 			<dl class="stats">
 				<div><dt>Power-ups</dt><dd class="num">{trials}</dd></div>
-				<div><dt title="Power-ups where the player had to decide about the end: turned away or stayed on. The rates use these.">Decisions measured</dt><dd class="num">{d?.counted ?? localDecisions ?? '-'}</dd></div>
-				<div><dt>{outcomeLabel('timely-retreat')}</dt><dd class="num good">{d ? `${d.wellTimed}` : '-'} <small>{d ? share(d.wellTimed, d.counted) : ''}</small></dd></div>
-				<div><dt>{outcomeLabel('caught')}</dt><dd class="num bad">{d ? `${d.caught}` : '-'} <small>{d ? share(d.caught, d.counted) : ''}</small></dd></div>
+				<div><dt title="Power-ups where the player had to decide about the end: turned away or stayed on. The rates use these.">Decisions measured</dt><dd class="num">{counted ?? '-'}</dd></div>
+				<div><dt>{outcomeLabel('timely-retreat')}</dt><dd class="num good">{wellTimed ?? '-'} <small>{wellTimed !== null && counted !== null ? share(wellTimed, counted) : ''}</small></dd></div>
+				<div><dt>{outcomeLabel('caught')}</dt><dd class="num bad">{caught ?? '-'} <small>{caught !== null && counted !== null ? share(caught, counted) : ''}</small></dd></div>
 			</dl>
 			{#if trials > 0}
 				<OutcomeBar {outcomes} height={8} />
@@ -181,12 +187,13 @@
 						</ol>
 					</div>
 				{/if}
-			{:else if res.isLoading || (!d && recent.length)}
+			{:else if !NO_DB && (res.isLoading || (!d && recent.length))}
 				<p class="empty">{waiting.offline ? "Can't reach the database. What was measured is kept on this machine and sent when it is back." : waiting.late ? 'Still waiting for the server: it is connected but slow to answer. This fills in by itself.' : 'Waiting for the server...'}</p>
 			{/if}
 		</section>
 		{/if}
 
+		{#if !NO_DB}
 		<section class="ask" aria-labelledby="ask-title">
 			<h2 id="ask-title">{hideCase ? 'Two questions' : 'Ask the participant'} <span class="opt">optional</span></h2>
 			{#if asked === 'open'}
@@ -204,6 +211,7 @@
 				<p class="dim">Skipped. <button class="link" onclick={() => (asked = 'open')}>Ask after all</button></p>
 			{/if}
 		</section>
+		{/if}
 	</div>
 
 	<footer class="go">
@@ -213,7 +221,7 @@
 			</Button>
 		{/if}
 		<Button size="lg" onclick={onagain}>Play this case again</Button>
-		<Button size="lg" variant="ghost" href="/">Back to console <span class="k"><Kbd>Esc</Kbd></span></Button>
+		<Button size="lg" variant="ghost" href={link('/')}>Back to console <span class="k"><Kbd>Esc</Kbd></span></Button>
 	</footer>
 	{#if hideCase}<p class="dim small">Researcher: press <Kbd>V</Kbd> for what this run measured.</p>{/if}
 </div>

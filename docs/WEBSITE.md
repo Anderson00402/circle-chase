@@ -1,6 +1,7 @@
 # Circle Chase
 
-> This is about the public website and the single-file game (`index.html`). The study app is in the main README.
+> This is about the earlier single-file game (`index.html`) and its versions, now at `/classic/` on the website.
+> The app at the root of the website is in the main README.
 
 
 A maze game made for a UX design class. Eat every dot and keep away from the ghosts. After a power dot the ghosts turn blue and can be caught for a few seconds; the bar in the top wall shows how long you have.

@@ -15,6 +15,7 @@ import { detectSource, type Mode, type Source } from '../telemetry/client.svelte
 import { caseOrder } from './order';
 import { RUN_LENGTH } from './length';
 import { getOutbox } from './outbox.svelte.ts';
+import { NO_DB, link } from '../web.ts';
 
 export interface RunRecord {
 	blockKey: string;
@@ -105,6 +106,7 @@ let ensuring: Promise<void> | null = null;
  * quiet when Convex cannot be reached.
  */
 export function ensureParticipant(client: ConvexClient): Promise<void> {
+	if (NO_DB) return Promise.resolve();
 	if (run.p.number !== null && ensuring === null) return Promise.resolve();
 	if (ensuring) return ensuring;
 	const p = run.p;
@@ -192,11 +194,11 @@ export function suggestedNext(played: Iterable<string> = run.p.runs.map((r) => r
 export const nextOrderIndex = () => run.p.runs.reduce((n, r) => Math.max(n, r.orderIndex + 1), 0);
 
 /** Play page link for a case under the current rules. */
-export const playHref = (cue: string, rules: Mode = run.settings.rules) => `/play/${cue}${rules === 'arcade' ? '?rules=arcade' : ''}`;
+export const playHref = (cue: string, rules: Mode = run.settings.rules) => link(`/play/${cue}${rules === 'arcade' ? '?rules=arcade' : ''}`);
 
 /** The end-of-run summary of a run: its own address, so Back and refresh find it again. */
 export const summaryHref = (cue: string, blockKey: string, rules: Mode | string = 'study') =>
-	`/play/${cue}?${rules === 'arcade' ? 'rules=arcade&' : ''}done=${encodeURIComponent(blockKey)}`;
+	link(`/play/${cue}?${rules === 'arcade' ? 'rules=arcade&' : ''}done=${encodeURIComponent(blockKey)}`);
 
 /**
  * The run being played in this tab, kept in sessionStorage while it runs. A refresh finds it and

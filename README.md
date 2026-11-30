@@ -114,10 +114,18 @@ The e2e checks need `npm run convex` and `npm run dev` running.
 
 ## The website
 
-The public site, https://anderson00402.github.io/circle-chase/, is the earlier single-file game
-(`index.html`) with a tab for every version branch. `.github/workflows/pages.yml` and
-`tools/build_site.py` publish it, and both need `index.html` here on `main`. The study app in `src/`
-is not on the site: its database runs only on the study machine. How the site works: [`docs/WEBSITE.md`](docs/WEBSITE.md).
+https://anderson00402.github.io/circle-chase/ is this app without its database: the same console,
+cases and game, and **nothing played there is saved or sent**. A push to `main` rebuilds it
+(`npm run build:web` in `.github/workflows/pages.yml`). To try that build here:
+
+```sh
+npm run build:web && mkdir -p /tmp/site && rm -rf /tmp/site/circle-chase && cp -R build /tmp/site/circle-chase
+python3 -m http.server 5190 -d /tmp/site    # then open http://localhost:5190/circle-chase/
+```
+
+The earlier single-file game (`index.html`) and its version branches are at
+[`/classic/`](https://anderson00402.github.io/circle-chase/classic/). The site build needs
+`index.html` here. More: [`docs/WEBSITE.md`](docs/WEBSITE.md).
 
 ### Make your own version
 
