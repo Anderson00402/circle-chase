@@ -1,3 +1,40 @@
-# Local-only sounds (e.g. the Fortnite chest clip). Never publish them.
+node_modules
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+/.svelte-kit
+/build
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+legacy/tools/node_modules/
+legacy/media/
+legacy/hub/v/
+legacy/hub/gifs
+.rec-*.html
+/test-results
+/.shots
+.logs/
+.convex-backup-*/
+.tmp/
+# Recordings: only the small MP4s of each condition are kept in git.
+media/*
+!media/countdowns/
+
+# From the website: local-only sounds (never publish them) and Python caches.
 sounds/
 __pycache__/
