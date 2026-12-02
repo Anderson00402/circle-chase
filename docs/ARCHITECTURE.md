@@ -1,9 +1,5 @@
 # Architecture
 
-> Pages this file mentions as "the dashboard" or "replays" are on branch `10-version`, not here. What is
-> measured and stored is the same.
-
-
 ```
 engine  ──Frame──▶  renderer + cue  ──▶ canvas          (what the player sees)
    │
@@ -100,5 +96,5 @@ those, keeps a rolling buffer of recent scenes, measures each power-up as one **
 **clip** around the end of the power-up, and writes both to Convex. It also keeps the **whole run**
 (`telemetry/runrec.ts`): 10 Hz scenes, inputs, events and notes in chunks of about 5 s of game
 time, each written once (`runChunks`), plus one index document when the run closes
-(`runRecordings`); there is no page to play it back on this branch. Pages subscribe with
+(`runRecordings`); `/replays/run/<blockKey>` plays it back. Pages subscribe with
 `useQuery`, so the dashboard updates while someone is playing in another tab.

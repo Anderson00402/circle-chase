@@ -1,9 +1,5 @@
 # What we measure, and why
 
-> Pages this file mentions as "the dashboard" or "replays" are on branch `10-version`, not here. What is
-> measured and stored is the same.
-
-
 ## Question
 
 **Do players know when the power-up is about to run out, and which cue tells them best?**

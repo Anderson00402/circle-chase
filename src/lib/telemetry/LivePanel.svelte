@@ -95,7 +95,7 @@
 		<summary>What do these words mean?</summary>
 		<p><strong>Count toward the rates</strong>: the player was chasing in the last 3 s, the power ran out by itself, and they had to decide about the end (turned away, or stayed on). Eating the ghost is not a decision.</p>
 		<p><strong>Turned away in time</strong>: {outcomeDef('timely-retreat')} <strong>Caught</strong>: {outcomeDef('caught')}</p>
-		<p>Distances are measured along the maze paths, in tiles. Full definitions are in docs/STUDY.md.</p>
+		<p>Distances are measured along the maze paths, in tiles. Full definitions are {#if NO_DB}in docs/STUDY.md{:else}on the <a href="/dashboard">dashboard</a>{/if}.</p>
 	</details>
 </aside>
 

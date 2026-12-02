@@ -252,6 +252,10 @@
 						{/each}
 					</ul>
 				{/if}
+				<div class="buttons">
+					<Button href="/dashboard">Open the dashboard</Button>
+					<Button variant="quiet" href="/replays">Open replays</Button>
+				</div>
 			</Panel>
 
 			<Panel title="Clear data" sub="Both run in the background in batches.">

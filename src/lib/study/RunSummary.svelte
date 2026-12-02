@@ -14,6 +14,7 @@
 	import { NO_DB, link } from '../web.ts';
 	import OutcomeBar from './OutcomeBar.svelte';
 	import { getOutbox } from './outbox.svelte.ts';
+	import { replayHref } from '../replay/list';
 	import { MODE_LABEL, OUTCOME_ORDER, outcomeColor, outcomeLabel, secs, turnWords } from '../outcomes';
 	import { slow } from '../ui/connection.svelte.ts';
 
@@ -138,6 +139,7 @@
 		<section class="what" aria-labelledby="sum-title">
 			<div class="what-head">
 				<h2 id="sum-title">What was measured</h2>
+				{#if !NO_DB}<Button size="sm" href="/replays/run/{blockKey}">Watch the whole run</Button>{/if}
 			</div>
 			<dl class="stats">
 				<div><dt>Power-ups</dt><dd class="num">{trials}</dd></div>
@@ -160,7 +162,7 @@
 				<div class="table-wrap">
 					<table>
 						<caption class="visually-hidden">Power-ups in this run</caption>
-						<thead><tr><th scope="col">#</th><th scope="col" class="n">Power</th><th scope="col">What happened</th><th scope="col" class="n" title="Power left when the player turned away from the ghost (or ate it)">Turned away</th><th scope="col" class="n eats">Ghosts eaten</th></tr></thead>
+						<thead><tr><th scope="col">#</th><th scope="col" class="n">Power</th><th scope="col">What happened</th><th scope="col" class="n" title="Power left when the player turned away from the ghost (or ate it)">Turned away</th><th scope="col" class="n eats">Ghosts eaten</th><th scope="col"><span class="visually-hidden">Replay</span></th></tr></thead>
 						<tbody>
 							{#each d.rows as t (t._id)}
 								<tr class:dim={!t.counted}>
@@ -172,11 +174,13 @@
 									</td>
 									<td class="n num">{turnWords(t.outcome, t.turnLeft, t.lastChaseEnd) ?? '-'}</td>
 									<td class="n num eats">{t.eats}</td>
+									<td>{#if t.clipId}<a href={replayHref(t._id, { run: blockKey })}>Replay</a>{:else}<a class="dim" href={replayHref(t._id, { run: blockKey })} title="No clip was kept for this one; its numbers and distance chart are there">Details</a>{/if}</td>
 								</tr>
 							{/each}
 						</tbody>
 					</table>
 				</div>
+				<p class="note"><a href={`/replays?${new URLSearchParams({ ...(d.source !== 'human' ? { source: d.source } : {}), p: d.participantId })}`}>All replays of {who || 'this participant'}</a></p>
 				{#if notCounted.length}
 					<div class="note">
 						<p>{notCounted.length} of {d.rows.length} power-up{d.rows.length === 1 ? '' : 's'} {notCounted.length === 1 ? 'does' : 'do'} not count toward the rates{d.oldRules ? `, ${d.oldRules} of them because they were recorded under older rules` : ''}:</p>
@@ -223,7 +227,7 @@
 		<Button size="lg" onclick={onagain}>Play this case again</Button>
 		<Button size="lg" variant="ghost" href={link('/')}>Back to console <span class="k"><Kbd>Esc</Kbd></span></Button>
 	</footer>
-	{#if hideCase}<p class="dim small">Researcher: press <Kbd>V</Kbd> for what this run measured.</p>{/if}
+	{#if hideCase}<p class="dim small">Researcher: press <Kbd>V</Kbd> for what this run measured{NO_DB ? '' : ' and its replays'}.</p>{/if}
 </div>
 
 <style>

@@ -19,8 +19,8 @@ stop. `SETUP.md` says exactly what it does.
 
 The first start loads the simulated demo data (`data/simulated-demo.zip`, 1.5 MB): 6 bot
 participants who played all 13 cases, about 1,000 power-ups. It shows on the Simulate page
-(`/dev/simulate`) and in the downloads with `?source=bot`; the run console and the human downloads
-stay empty until real people play. It is loaded only into a brand-new database, never over
+(`/dev/simulate`), on the dashboard and replays under "Simulated", and in the downloads with
+`?source=bot`; the run console and the human views stay empty until real people play. It is loaded only into a brand-new database, never over
 existing data. To load it by hand: `npm run data:import` while `npm run convex` runs (this
 replaces everything in the database).
 
@@ -47,8 +47,14 @@ Then open <http://localhost:5173>.
 
 ## The screen
 
-The **run console** at `/` is the whole app: type the participant label, see the suggested next
-case, play it, rate it afterwards.
+| Screen | Address | What it is for |
+| --- | --- | --- |
+| **Run console** | `/` | Type the participant label, see the suggested next case, play it, rate it afterwards. |
+| **Dashboard** | `/dashboard` | The results: which case leads, how sure that is, why, and the data quality. Live while people play. Human data by default; "Simulated" shows one simulator run at a time (a new install has the demo run). Downloads are in its header. |
+| **Replays** | `/replays` | Every power-up with a clip, filterable by case, outcome and participant. Opens a player that shows exactly what the participant saw, with the moment of each decision marked. |
+
+The dashboard and replays need the local database, so the website version (GitHub Pages, built with
+`npm run build:web`) hides them and shows a short note if someone opens their address.
 
 Two small developer pages sit apart in the top bar: the simulator (`/dev/simulate`) and a film
 strip of the cues (`/dev/strip`).

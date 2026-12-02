@@ -1,7 +1,7 @@
 <script lang="ts">
 	/** Any page that does not exist, or that failed to load: say so plainly and offer the way back. */
 	import { page } from '$app/state';
-	import { link } from '#lib/web.ts';
+	import { NO_DB, link } from '#lib/web.ts';
 	import { Button, EmptyState, Page } from '#lib/ui/index.ts';
 
 	const missing = $derived(page.status === 404);
@@ -24,6 +24,10 @@
 			{/if}
 			{#snippet actions()}
 				<Button variant="primary" href={link('/')}>Back to the run console</Button>
+				{#if !NO_DB}
+					<Button variant="ghost" href={link('/replays')}>Replays</Button>
+					<Button variant="ghost" href={link('/dashboard')}>Dashboard</Button>
+				{/if}
 			{/snippet}
 		</EmptyState>
 		<p class="code num">Error {page.status}</p>

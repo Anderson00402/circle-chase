@@ -1,5 +1,5 @@
 /**
- * Read queries for a results dashboard (the page itself is on branch `10-version`). Everything is aggregated here so
+ * Read queries for the results dashboard (src/routes/dashboard). Everything is aggregated here so
  * the browser receives a few kilobytes, not every trial. The exceptions are `points` (one small row
  * per decision trial for the turn-away strip plots) and `approach` (curves per condition), which the
  * page fetches only for the view that shows them.

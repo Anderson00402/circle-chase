@@ -14,7 +14,14 @@ export interface NavItem {
 }
 
 export const NAV: NavItem[] = [
-	{ href: link('/'), label: 'Run', match: '/', also: ['/play'] }
+	{ href: link('/'), label: 'Run', match: '/', also: ['/play'] },
+	// The data views read the database, which the website does not have.
+	...(NO_DB
+		? []
+		: [
+				{ href: link('/dashboard'), label: 'Dashboard', match: '/dashboard' },
+				{ href: link('/replays'), label: 'Replays', match: '/replays' }
+			])
 ];
 
 /** Developer tools: shown small and apart from the main links. */

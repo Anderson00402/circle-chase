@@ -110,7 +110,7 @@
 	const sheetLate = slow(() => sheet.isLoading);
 
 	/** This participant's totals for the status line. */
-	const totals = $derived(runs.reduce((t, r) => ({ trials: t.trials + r.trials, counted: t.counted + r.counted }), { trials: 0, counted: 0 }));
+	const totals = $derived(runs.reduce((t, r) => ({ trials: t.trials + r.trials, counted: t.counted + r.counted, clips: t.clips + (r.clips ?? 0) }), { trials: 0, counted: 0, clips: 0 }));
 
 	// The suggested next case is selected for the researcher whenever it changes: once a label is
 	// entered (the order arrives with the participant number) and when coming back from a run (the
@@ -201,6 +201,8 @@
 		}
 	}
 
+	/** This participant's replays: their console number within their own data source (humans or simulated). */
+	const participantReplays = $derived(`/replays?${new URLSearchParams({ ...(run.p.source !== 'human' ? { source: run.p.source } : {}), ...(run.p.number ? { p: String(run.p.number) } : {}) })}`);
 	const n = (x: number | undefined) => (x === undefined ? '-' : x.toLocaleString('en-US'));
 
 	onMount(() => {
@@ -318,6 +320,9 @@
 									<span class="count num">{r.counted}<span class="of"> / {r.trials}</span></span>
 									<span class="bar"><OutcomeBar outcomes={r.outcomes} height={4} /></span>
 								</a>
+								<a class="whole" href="/replays/run/{r.key}" title="Watch run {r.orderIndex + 1} from start to end" aria-label="Watch run {r.orderIndex + 1} from start to end">
+									<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 3l9 5-9 5z" fill="currentColor" /></svg>
+								</a>
 							</li>
 						{/each}
 					</ol>
@@ -380,6 +385,8 @@
 		<span class="who-line">{run.p.label || 'This participant'}:</span>
 		<span><span class="num">{sheet.isLoading ? '-' : n(totals.trials)}</span> power-up{totals.trials === 1 ? '' : 's'} measured</span>
 		<span><span class="num">{sheet.isLoading ? '-' : n(totals.counted)}</span> decision{totals.counted === 1 ? '' : 's'} measured</span>
+		<span><span class="num">{sheet.isLoading ? '-' : n(totals.clips)}</span> replay{totals.clips === 1 ? '' : 's'}</span>
+		<span class="links"><a href={participantReplays}>This participant's replays</a><a href="/dashboard">Dashboard</a></span>
 	</footer>
 	{/if}
 </div>
@@ -584,6 +591,9 @@
 	.runs-head { display: grid; grid-template-columns: 22px minmax(0, 1fr) 52px 70px; gap: 8px; padding: 0 30px 0 4px; margin: 0; color: var(--ink-faint); font-size: var(--text-xs); }
 	.runs li { display: flex; align-items: center; gap: 4px; }
 	.runs a.row { flex: 1; min-width: 0; }
+	.runs a.whole { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-sm); color: var(--ink-faint); }
+	.runs a.whole:hover { color: var(--accent); background: var(--surface-2); }
+	.runs a.whole:focus-visible { outline: 2px solid var(--focus); }
 	.runs-head span:first-child, .runs-head span:nth-child(3) { text-align: right; }
 	.runs a.row { display: grid; grid-template-columns: 22px minmax(0, 1fr) 52px 70px; align-items: center; gap: 8px; padding: 2px 4px; border-radius: var(--radius-sm); font-size: var(--text-sm); color: var(--ink); text-decoration: none; }
 	.runs a.row:hover { background: var(--surface-2); }
@@ -653,6 +663,8 @@
 	}
 	.status .num { color: var(--ink); font-weight: 650; }
 	.who-line { color: var(--ink); font-weight: 650; }
+	.links { margin-left: auto; display: flex; gap: var(--space-4); }
+	.links a { font-weight: 650; }
 
 	/* ----- narrower screens ----- */
 	@media (max-width: 1100px) {
@@ -670,6 +682,7 @@
 		.selected :global(.btn.primary) { position: fixed; left: var(--gutter); right: var(--gutter); bottom: 12px; width: auto; z-index: 30; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); }
 		.console { padding-bottom: 84px; }
 		.phone-only { display: inline; }
+		.links { margin-left: 0; }
 		.wide-only, .enter { display: none; }
 		.top p { display: none; }
 	}

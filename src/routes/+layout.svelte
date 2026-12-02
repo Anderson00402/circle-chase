@@ -14,6 +14,7 @@
 	import OutboxParked from '#lib/study/outbox-parked.svelte';
 	import { DEV_NAV, NAV, isCurrent } from '#lib/ui/nav.ts';
 	import { NO_DB, link } from '#lib/web.ts';
+	import { Button, EmptyState, Page } from '#lib/ui/index.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -31,6 +32,9 @@
 	 * scroll, and <main> is a flex column the page can fill. Other pages scroll normally.
 	 */
 	const fill = $derived(page.route.id?.startsWith('/play') ?? false);
+
+	/** The dashboard and replays read the study database, which the website build does not have. */
+	const needsDatabase = $derived(NO_DB && /^\/(dashboard|replays)(\/|$)/.test(page.route.id ?? ''));
 
 	let menuOpen = $state(false);
 	let menuButton = $state<HTMLButtonElement>();
@@ -100,7 +104,18 @@
 	</header>
 
 	<main id="main" tabindex="-1">
-		{@render children()}
+		{#if needsDatabase}
+			<Page width="narrow">
+				<EmptyState title="This page needs the study database" heading="h1">
+					<p>The dashboard and replays show what participants played, which is stored on the study computer. This web version saves nothing, so there is nothing to show here.</p>
+					{#snippet actions()}
+						<Button variant="primary" href={link('/')}>Back to the game</Button>
+					{/snippet}
+				</EmptyState>
+			</Page>
+		{:else}
+			{@render children()}
+		{/if}
 	</main>
 
 	{#if !fill && page.route.id !== '/'}
