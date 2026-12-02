@@ -2,8 +2,8 @@
 	/**
 	 * The run console: pick a case, then play it with the participant.
 	 *
-	 * Left: the thirteen cases as live previews (references and the timer bar apart from the ten
-	 * ideas), and the run sheet of the current participant. Right: the selected case with a larger
+	 * Left: the thirteen cases as live previews (the winner, Burning fuse, and the two runners-up on
+	 * the top row, then the other cases), and the run sheet of the current participant. Right: the selected case with a larger
 	 * preview, the run settings and the Play button. Keys: arrows move, 0-9 / A / B pick a case
 	 * (1 then 0 for 10), Enter plays.
 	 */
@@ -25,11 +25,15 @@
 
 	const client = useConvexClient();
 
-	const REFS = CUES.filter((c) => c.role !== 'idea');
-	const IDEAS = CUES.filter((c) => c.role === 'idea');
-	const ALL = [...REFS, ...IDEAS];
-	/** Cases marked on the console. Only a mark for the researcher: the order, the runs and the data are the same. */
-	const HIGHLIGHTED = new Set<CueId>(['timer-bar', 'ink-refill', 'burning-fuse']);
+	/** The study's result: the winning case, then the two runners-up, shown first on their own row. */
+	const WINNER: CueId = 'burning-fuse';
+	const RUNNERS_UP: CueId[] = ['ink-refill', 'timer-bar'];
+	const TOP = [WINNER, ...RUNNERS_UP].map((id) => cueById(id));
+	/** Every other case: the references first, then the remaining ideas. */
+	const OTHERS = CUES.filter((c) => !TOP.includes(c)).sort((a, b) => (a.role === 'idea' ? 1 : 0) - (b.role === 'idea' ? 1 : 0));
+	const ALL = [...TOP, ...OTHERS];
+	/** Cases marked on the console. Only a mark: the order, the runs and the data are the same. */
+	const HIGHLIGHTED = new Set<CueId>(RUNNERS_UP);
 
 
 	const selected = $derived(cueById(run.settings.selected));
@@ -219,6 +223,7 @@
 		class:done={!!p}
 		class:next={next?.id === c.id}
 		class:highlight={HIGHLIGHTED.has(c.id)}
+		class:winner={c.id === WINNER}
 		role="radio"
 		aria-checked={c.id === selected.id}
 		tabindex={c.id === selected.id ? 0 : -1}
@@ -226,14 +231,14 @@
 		ondblclick={() => play(c)}
 		data-preview-host
 	>
-		<span class="thumb"><CuePreview cue={c} fps={15} zoom={closeUp(c)} />{#if closeUp(c)}<span class="zoomtag" title="This thumbnail zooms on the {closeUp(c) === 'ghost' ? 'ghosts' : 'player'}, where the cue is drawn; the selected case shows the whole board">close-up</span>{/if}</span>
+		<span class="thumb"><CuePreview cue={c} fps={15} zoom={closeUp(c)} />{#if c.id === WINNER}<span class="award winner-tag"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2h8v1.5h2.2v1.3c0 1.9-1.3 3.4-3 3.7A4 4 0 0 1 8.8 10.4V12H11v2H5v-2h2.2v-1.6A4 4 0 0 1 4.8 8.5C3.1 8.2 1.8 6.7 1.8 4.8V3.5H4zm0 2.8H3.2c0 1 .5 1.9 1.3 2.3A4 4 0 0 1 4 5.6zm8 0v.8a4 4 0 0 1-.5 1.5c.8-.4 1.3-1.3 1.3-2.3z" fill="currentColor" /></svg>Winner</span>{:else if HIGHLIGHTED.has(c.id)}<span class="award runner-tag">Runner-up</span>{/if}{#if closeUp(c)}<span class="zoomtag" title="This thumbnail zooms on the {closeUp(c) === 'ghost' ? 'ghosts' : 'player'}, where the cue is drawn; the selected case shows the whole board">close-up</span>{/if}</span>
 		<span class="meta">
 			<span class="code num">{c.code}</span>
 			<span class="name">{c.name}</span>
 			{#if HIGHLIGHTED.has(c.id)}
-				<span class="star" title="Highlighted case">
+				<span class="star" title="Runner-up">
 					<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.6l1.95 4.1 4.5.6-3.3 3.1.83 4.45L8 11.65l-3.98 2.2.83-4.45-3.3-3.1 4.5-.6z" fill="currentColor" /></svg>
-					<span class="visually-hidden">Highlighted</span>
+					<span class="visually-hidden">Runner-up</span>
 				</span>
 			{/if}
 			{#if p}
@@ -262,8 +267,8 @@
 
 		<div class="cases-grid" role="radiogroup" aria-label="Case">
 			<div class="group refs">
-				<h2>References and baseline</h2>
-				<div class="row">{#each REFS as c (c.id)}{@render card(c)}{/each}</div>
+				<h2>Winner and runners-up</h2>
+				<div class="row">{#each TOP as c (c.id)}{@render card(c)}{/each}</div>
 			</div>
 
 			{#if NO_DB}
@@ -331,8 +336,8 @@
 			{/if}
 
 			<div class="group ideas">
-				<h2>Ideas</h2>
-				<div class="row">{#each IDEAS as c (c.id)}{@render card(c)}{/each}</div>
+				<h2>Other cases</h2>
+				<div class="row">{#each OTHERS as c (c.id)}{@render card(c)}{/each}</div>
 			</div>
 		</div>
 	</section>
@@ -463,6 +468,38 @@
 	/* Highlighted cases: pink, apart from the yellow of the selected case; drawn as a shadow so no card changes size. */
 	.case.highlight { border-color: var(--hunter); box-shadow: 0 0 0 1px var(--hunter), 0 0 14px color-mix(in srgb, var(--hunter) 45%, transparent); background: color-mix(in srgb, var(--hunter) 12%, var(--surface)); }
 	.star { flex: none; display: inline-flex; color: var(--hunter); }
+	/*
+	 * The winner: a fire-colored double border and a warm glow that breathes slowly (still with reduced
+	 * motion), apart from the yellow of the selected case and the pink of the runners-up.
+	 */
+	.case.winner {
+		--fire: #ff8a3d;
+		border-color: var(--fire);
+		background: linear-gradient(160deg, color-mix(in srgb, var(--fire) 26%, var(--surface)), color-mix(in srgb, var(--accent) 10%, var(--surface)));
+		box-shadow: 0 0 0 2px var(--fire), 0 0 0 4px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 26px 4px color-mix(in srgb, var(--fire) 60%, transparent);
+		animation: winner-glow 2.4s ease-in-out infinite;
+	}
+	.case.winner .name { color: #ffd2a8; }
+	.case.winner.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--fire), 0 0 0 5px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 28px 6px color-mix(in srgb, var(--fire) 60%, transparent); }
+	@keyframes winner-glow { 50% { box-shadow: 0 0 0 2px var(--fire), 0 0 0 4px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 38px 10px color-mix(in srgb, var(--fire) 70%, transparent); } }
+	@media (prefers-reduced-motion: reduce) { .case.winner { animation: none; } }
+	.award {
+		position: absolute;
+		top: 5px;
+		right: 5px;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 1px 7px;
+		border-radius: var(--radius-pill);
+		font-size: 10px;
+		font-weight: 800;
+		letter-spacing: 0.05em;
+		line-height: 17px;
+		text-transform: uppercase;
+	}
+	.winner-tag { background: linear-gradient(90deg, #ff8a3d, var(--accent)); color: var(--on-accent); box-shadow: 0 0 10px rgba(255, 138, 61, 0.6); }
+	.runner-tag { background: rgba(8, 12, 24, 0.82); color: var(--hunter); border: 1px solid color-mix(in srgb, var(--hunter) 60%, transparent); }
 	.case.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), var(--glow-accent); }
 	.case.highlight.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--hunter), 0 0 14px color-mix(in srgb, var(--hunter) 45%, transparent); }
 	.case:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

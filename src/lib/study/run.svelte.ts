@@ -68,7 +68,7 @@ function read(): Participant {
  */
 export interface Settings { rules: Mode; selected: CueId; participantView: boolean; runLength: number }
 function readSettings(): Settings {
-	const d: Settings = { rules: 'study', selected: 'timer-bar', participantView: true, runLength: RUN_LENGTH };
+	const d: Settings = { rules: 'study', selected: 'burning-fuse', participantView: true, runLength: RUN_LENGTH };
 	try { return { ...d, ...JSON.parse(localStorage.getItem(SETTINGS) ?? '{}') }; } catch { return d; }
 }
 
