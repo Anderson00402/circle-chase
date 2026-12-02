@@ -207,6 +207,10 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) {
 	}
 }
 
+// A bug in this file must not leave the database and the app running with no window to stop them.
+process.on('uncaughtException', (e) => fail(`unexpected error: ${e?.stack ?? e}`));
+process.on('unhandledRejection', (e) => fail(`unexpected error: ${e?.stack ?? e}`));
+
 // --- Already running? Then just show it. ---
 try {
 	const run = JSON.parse(readFileSync(runFile, 'utf8'));
@@ -229,12 +233,47 @@ for (const needed of ['node_modules/convex/bin/main.js', 'node_modules/vite/bin/
 // --- 1. The database. ---
 // The first start downloads the Convex backend (about 100 MB) and creates .convex/ and .env.local.
 // No account or login: CONVEX_AGENT_MODE=anonymous keeps everything on this computer.
+const convexEnv = { CONVEX_AGENT_MODE: 'anonymous', CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS: '240' };
+// No database yet means this start creates it: the moment to load the demo data, once.
+const newDatabase = !existsSync(path.join(root, '.convex', 'local', 'default', 'config.json'));
 say('Starting the database (the first start downloads it, which can take a few minutes)...');
-const convex = startChild('database', 'node_modules/convex/bin/main.js', ['dev'], {
-	CONVEX_AGENT_MODE: 'anonymous',
-	CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS: '240'
-});
+const convex = startChild('database', 'node_modules/convex/bin/main.js', ['dev'], convexEnv);
 await waitForLine(convex, 'Convex functions ready!', 15 * 60 * 1000, 'The database');
+
+// --- 1b. Demo data, into a brand-new database only. ---
+// A small simulated set (6 bot participants, every case, about 1,000 power-ups) so a new install
+// has something to look at on the Simulate page and in the downloads. It is stored as bot data, so
+// it never mixes with real participants; README.md says how to clear it before a real study.
+const demoData = path.join('data', 'simulated-demo.zip');
+if (newDatabase && existsSync(path.join(root, demoData))) {
+	say('Loading the simulated demo data into the new database...');
+	// The import prints a line per table and per spinner tick: keep them, show them only on failure.
+	const lines = [];
+	const code = await new Promise((resolve) => {
+		const child = spawn(
+			process.execPath,
+			[path.join(root, 'node_modules/convex/bin/main.js'), 'import', '--replace-all', '--yes', demoData],
+			{ cwd: root, env: { ...process.env, ...convexEnv }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }
+		);
+		const onData = (chunk) => {
+			for (const raw of chunk.toString().split(/\r?\n/)) {
+				const line = raw.split('\r').pop().trimEnd();
+				if (line) lines.push(line);
+			}
+		};
+		child.stdout.on('data', onData);
+		child.stderr.on('data', onData);
+		child.on('error', (e) => (lines.push(e.message), resolve(1)));
+		child.on('exit', (c) => resolve(c ?? 1));
+	});
+	if (code === 0) {
+		say(`[demo data] ${lines.findLast((l) => l.includes('Added')) ?? 'Loaded.'}`);
+	} else {
+		// The app works without it, so a failed load is only a warning.
+		for (const line of lines.slice(-15)) say(`[demo data] ${line}`);
+		say('The demo data did not load (the reason is above). The app works without it; to try again later run: npm run data:import');
+	}
+}
 
 // --- 2. The app. It reads the database address from .env.local, so it starts second. ---
 const port = await freePort(5173);

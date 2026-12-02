@@ -18,11 +18,16 @@ It does every step below by itself and opens the app in the browser:
 
 1. **Node.js.** It uses the computer's own Node when it is a version the packages accept (22.17 or
    newer 22.x, 24.x, or 26 and later). Otherwise it downloads the official Node 26 from nodejs.org
-   (Node 24 on a Linux system where 26 does not run) into `.tools/node` inside this folder, checks it against nodejs.org's checksums, and uses that.
-   No admin password, nothing installed outside the folder.
+   (Node 24 on a Linux system where 26 does not run) into `.tools/node` inside this folder,
+   checks it against nodejs.org's checksums, and uses that. No admin password, nothing installed
+   outside the folder.
 2. **Packages.** `npm ci` the first time, and again whenever `package-lock.json` changes.
 3. **Database and app.** `scripts/start.mjs` starts the local Convex backend, waits for "Convex
    functions ready!", then starts the app on port 5173 (or the next free port) and opens it.
+4. **Demo data, first start only.** When the database is brand new, it loads
+   `data/simulated-demo.zip` (6 simulated participants, every case, about 1,000 power-ups, stored
+   as bot data) so the Simulate page and the downloads have something to show. It never loads
+   over an existing database. `README.md` says how to clear it before a real study.
 
 Leave the window open while using the app. Close it, or press Ctrl+C, to stop both servers.
 Double-clicking again later skips what is already done; if it is already running in another
@@ -64,7 +69,11 @@ Wait for the line `Convex functions ready!`. The first start downloads the backe
 Both are ignored by git. Do not create `.env.local` by hand.
 
 ```bash
-# 3. In a second terminal: start the app. Leave it running.
+# 3. In a second terminal: load the simulated demo data (a few seconds). Optional; it replaces
+#    everything in the database, so only do it on a new one.
+npm run data:import
+
+# 4. In the same second terminal: start the app. Leave it running.
 npm run dev
 ```
 

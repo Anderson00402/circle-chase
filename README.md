@@ -7,8 +7,8 @@ automatically and stored in a local database, ready to download.
 
 It is an internal tool for the people running the study, not a public site.
 
-First time here? `SETUP.md` has the full, tested steps from a fresh clone (including loading the
-simulated demo data).
+First time here? `SETUP.md` has the full, tested steps from a fresh clone. A new install starts with
+a small set of simulated demo data (see below), so there is something to look at right away.
 
 ## Start it
 
@@ -16,6 +16,13 @@ The easiest way: double-click `Setup (macOS).command`, `Setup (Windows).bat` or
 `Setup (Linux).sh` in this folder. From a fresh clone it installs what is missing (Node, if needed,
 goes into `.tools/`), starts the database and the app, and opens the browser. Close the window to
 stop. `SETUP.md` says exactly what it does.
+
+The first start loads the simulated demo data (`data/simulated-demo.zip`, 1.5 MB): 6 bot
+participants who played all 13 cases, about 1,000 power-ups. It shows on the Simulate page
+(`/dev/simulate`) and in the downloads with `?source=bot`; the run console and the human downloads
+stay empty until real people play. It is loaded only into a brand-new database, never over
+existing data. To load it by hand: `npm run data:import` while `npm run convex` runs (this
+replaces everything in the database).
 
 By hand:
 
@@ -32,8 +39,8 @@ Then open <http://localhost:5173>.
 - `npm run convex` starts a local Convex backend on this machine (no account, nothing leaves the
   machine): the API on port 3210, downloads on port 3211. The first run creates `.env.local` with
   `PUBLIC_CONVEX_URL=http://127.0.0.1:3210` and `PUBLIC_CONVEX_SITE_URL=http://127.0.0.1:3211`.
-- With a large database (the simulated data is about 2 GB) the backend needs about 30 s to start;
-  the command already allows it 240 s. A fresh database starts in a second or two.
+- With a large database (a few GB) the backend needs about 30 s to start; the command already
+  allows it 240 s. A fresh database, or one with only the demo data, starts in a second or two.
 - The top bar says "Saved" when everything played has reached the database. If it says it cannot
   reach the database, check that `npm run convex` is still running; nothing played is lost, it is
   kept in the browser and sent when the database is back.
@@ -86,8 +93,8 @@ it as a file, or discard it.
 
 ## Before a real study: clear the simulated data
 
-If you have run the simulator, its data is never mixed into the human downloads, but a clean
-database is simpler:
+A new install comes with the simulated demo data, and the simulator adds more. It is never mixed
+into the human downloads, but a clean database is simpler:
 
 1. Download anything you want to keep (`?source=bot`).
 2. Open `/dev/simulate`, press "Delete all simulated data", type `delete simulated data` and confirm. Human rows are not
