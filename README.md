@@ -12,6 +12,13 @@ simulated demo data).
 
 ## Start it
 
+The easiest way: double-click `Setup (macOS).command`, `Setup (Windows).bat` or
+`Setup (Linux).sh` in this folder. From a fresh clone it installs what is missing (Node, if needed,
+goes into `.tools/`), starts the database and the app, and opens the browser. Close the window to
+stop. `SETUP.md` says exactly what it does.
+
+By hand:
+
 You need a recent Node (20 or later; developed on 26) and Google Chrome (for the checks).
 
 ```sh

@@ -38,3 +38,6 @@ media/*
 # From the website: local-only sounds (never publish them) and Python caches.
 sounds/
 __pycache__/
+
+# Node.js downloaded by the Setup scripts when the computer has no recent one.
+.tools/

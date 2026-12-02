@@ -2,3 +2,5 @@
 *.bat text eol=crlf
 # Mac launchers must keep Unix line endings.
 *.command text eol=lf
+# Linux launchers must keep Unix line endings.
+*.sh text eol=lf

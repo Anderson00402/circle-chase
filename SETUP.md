@@ -4,6 +4,33 @@ For a person or a coding agent starting from a fresh clone. Every step below was
 clone of this branch (macOS, Node 26) and worked as written. Once it runs, read `README.md` (what
 the tool is and how to use it) and `AGENTS.md` (how to work in the code).
 
+## The quick way: double-click the setup script
+
+In the repository folder, double-click the one for your system:
+
+| System | File |
+| --- | --- |
+| macOS | `Setup (macOS).command` |
+| Windows | `Setup (Windows).bat` |
+| Linux | `Setup (Linux).sh` (if the file manager asks, choose "Run" or "Run as a program"; or run `./"Setup (Linux).sh"` in a terminal) |
+
+It does every step below by itself and opens the app in the browser:
+
+1. **Node.js.** It uses the computer's own Node when it is a version the packages accept (22.17 or
+   newer 22.x, 24.x, or 26 and later). Otherwise it downloads the official Node 26 from nodejs.org
+   (Node 24 on a Linux system where 26 does not run) into `.tools/node` inside this folder, checks it against nodejs.org's checksums, and uses that.
+   No admin password, nothing installed outside the folder.
+2. **Packages.** `npm ci` the first time, and again whenever `package-lock.json` changes.
+3. **Database and app.** `scripts/start.mjs` starts the local Convex backend, waits for "Convex
+   functions ready!", then starts the app on port 5173 (or the next free port) and opens it.
+
+Leave the window open while using the app. Close it, or press Ctrl+C, to stop both servers.
+Double-clicking again later skips what is already done; if it is already running in another
+window, it just opens the page. The first run needs internet access (Node, packages, and the
+Convex backend download, about 100 MB in all) and takes a few minutes. Later runs work offline.
+
+The rest of this file is the same thing done by hand.
+
 ## What you need
 
 - **Node.js 22.17 or newer** (`node -v`). The project sets `engine-strict`, so an older Node makes
